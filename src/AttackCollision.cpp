@@ -71,7 +71,12 @@ AttackCollision::AttackCollision(RE::ActorHandle a_actorHandle, const CollisionD
 
 						// add trail
 						if (bShowTrail) {
-							PrecisionHandler::GetSingleton()->_attackTrails.emplace_back(std::make_shared<AttackTrail>(attackCollisionNode.get(), actorHandle, cell, weaponItem, bIsLeftHand, Settings::bTrailUseAttackCollisionLength ? true : a_collisionDefinition.bTrailUseTrueLength, a_collisionDefinition.trailOverride));
+							auto attackTrail = std::make_shared<AttackTrail>(attackCollisionNode.get(), actorHandle, cell, weaponItem, bIsLeftHand, Settings::bTrailUseAttackCollisionLength ? true : a_collisionDefinition.bTrailUseTrueLength, a_collisionDefinition.trailOverride);
+
+							// animation events of several actors arrive on different threads at the same time
+							auto precisionHandler = PrecisionHandler::GetSingleton();
+							WriteLocker locker(precisionHandler->attackTrailsLock);
+							precisionHandler->_attackTrails.emplace_back(std::move(attackTrail));
 						}
 					}
 

@@ -470,6 +470,7 @@ private:
 	PrecisionHandler& operator=(const PrecisionHandler&) = delete;
 	PrecisionHandler& operator=(PrecisionHandler&&) = delete;
 
+	mutable Lock attackTrailsLock;
 	std::vector<std::shared_ptr<AttackTrail>> _attackTrails;
 
 	friend struct AttackCollision;
