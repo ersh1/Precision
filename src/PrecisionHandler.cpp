@@ -242,11 +242,14 @@ void PrecisionHandler::Update(float a_deltaTime)
 	}
 
 	// update trails
-	for (auto it = _attackTrails.begin(); it != _attackTrails.end();) {
-		if (!it->get()->Update(a_deltaTime)) {
-			it = _attackTrails.erase(it);
-		} else {
-			++it;
+	{
+		WriteLocker locker(attackTrailsLock);
+		for (auto it = _attackTrails.begin(); it != _attackTrails.end();) {
+			if (!it->get()->Update(a_deltaTime)) {
+				it = _attackTrails.erase(it);
+			} else {
+				++it;
+			}
 		}
 	}
 
@@ -767,7 +770,10 @@ void PrecisionHandler::Clear()
 		ragdollsToRemove.clear();
 	}
 
-	_attackTrails.clear();
+	{
+		WriteLocker locker(attackTrailsLock);
+		_attackTrails.clear();
+	}
 
 	PrecisionHandler::contactListener = ContactListener{};
 
